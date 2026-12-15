@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="lightFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e4e2db"/>
+      <stop offset="100%" stop-color="#b6b4ad"/>
+    </linearGradient>
+    <linearGradient id="shadowFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9e9c95"/>
+      <stop offset="60%" stop-color="#6e6c67"/>
+      <stop offset="100%" stop-color="#454440"/>
+    </linearGradient>
+    <linearGradient id="tailLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#dedcd5"/>
+      <stop offset="100%" stop-color="#a5a39c"/>
+    </linearGradient>
+    <linearGradient id="tailDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8f8d87"/>
+      <stop offset="100%" stop-color="#4e4d49"/>
+    </linearGradient>
+    <mask id="qCutout">
+      <rect width="512" height="512" fill="white"/>
+      <polygon points="262,330 330,262 468,400 400,468" fill="black"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#qCutout)">
+    <polygon points="231,74 74,231 124,231 231,124" fill="url(#lightFacet)"/>
+    <polygon points="231,124 124,231 174,231 231,174" fill="url(#shadowFacet)"/>
+
+    <polygon points="257,74 414,231 364,231 257,124" fill="url(#lightFacet)"/>
+    <polygon points="257,124 364,231 314,231 257,174" fill="url(#shadowFacet)"/>
+
+    <polygon points="231,414 74,257 124,257 231,364" fill="url(#shadowFacet)"/>
+    <polygon points="231,364 124,257 174,257 231,314" fill="url(#lightFacet)"/>
+
+    <polygon points="257,414 414,257 364,257 257,364" fill="url(#shadowFacet)"/>
+    <polygon points="257,364 364,257 314,257 257,314" fill="url(#lightFacet)"/>
+  </g>
+
+  <polygon points="296,296 318,274 446,402 446,446" fill="url(#tailLight)"/>
+  <polygon points="296,296 446,446 402,446 274,318" fill="url(#tailDark)"/>
+</svg>

@@ -1,0 +1,628 @@
+import { useState } from 'react';
+import {
+  IconArrowRight,
+  IconArrowUpRight,
+  IconCheck,
+  IconClose,
+  IconCopy,
+  IconMail,
+  IconMenu,
+  IconSend,
+  QuardsMark,
+  SuitIcon,
+} from './components/Icons';
+import { PORTFOLIO_URL, QUARDS } from './data/quards';
+
+const NAV = [
+  { href: '#disciplines', label: 'Disciplines' },
+  { href: '#work', label: 'Work' },
+  { href: '#process', label: 'Process' },
+  { href: '#founder', label: 'Founder' },
+  { href: '#contact', label: 'Contact' },
+];
+
+const ORBIT_POSITIONS = {
+  spade: 'north',
+  heart: 'east',
+  club: 'south',
+  diamond: 'west',
+};
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSuitId, setActiveSuitId] = useState('spade');
+  const [selectedSuits, setSelectedSuits] = useState(['spade', 'club']);
+  const [copied, setCopied] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
+  const [status, setStatus] = useState('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const activeSuit = QUARDS.suits.find((s) => s.id === activeSuitId) || QUARDS.suits[0];
+
+  function handleCardMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    e.currentTarget.style.setProperty('--mx', `${px * 100}%`);
+    e.currentTarget.style.setProperty('--my', `${py * 100}%`);
+    e.currentTarget.style.setProperty('--rx', `${(0.5 - py) * 7}deg`);
+    e.currentTarget.style.setProperty('--ry', `${(px - 0.5) * 7}deg`);
+  }
+
+  function handleCardLeave(e) {
+    e.currentTarget.style.setProperty('--rx', '0deg');
+    e.currentTarget.style.setProperty('--ry', '0deg');
+  }
+
+  function toggleSuit(id) {
+    setSelectedSuits((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(QUARDS.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${QUARDS.email}`;
+    }
+  }
+
+  function buildMailtoHref() {
+    const scope = selectedSuits.length ? `Suits: ${selectedSuits.join(', ')}\n` : '';
+    const subject = encodeURIComponent(`QUARDS Project Inquiry from ${form.name.trim() || 'Client'}`);
+    const body = encodeURIComponent(
+      `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n${scope}\n${form.message.trim()}`
+    );
+    return `mailto:${QUARDS.email}?subject=${subject}&body=${body}`;
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrorMsg('');
+
+    if (form.website) {
+      setStatus('success');
+      return;
+    }
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (!name || !email || !message) {
+      setErrorMsg('Please enter your name, email address, and project brief.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    setStatus('sending');
+
+    const endpoint =
+      import.meta.env.VITE_CONTACT_ENDPOINT ||
+      `https://formsubmit.co/ajax/${encodeURIComponent(QUARDS.email)}`;
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          disciplines: selectedSuits.join(', ') || 'General',
+          message,
+          _replyto: email,
+          _subject: `QUARDS Project Brief from ${name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === 'false' || data.success === false) {
+        throw new Error(data.message || 'Could not deliver message right now.');
+      }
+      setStatus('success');
+    } catch (err) {
+      setStatus('error');
+      setErrorMsg(err?.message || 'Direct delivery failed. Use the email button below instead.');
+    }
+  }
+
+  return (
+    <>
+      <header className="navbar">
+        <div className="container navbar-inner">
+          <a href="#top" className="brand" aria-label="QUARDS home">
+            <QuardsMark size={32} />
+            <span className="brand-word">QUARDS</span>
+          </a>
+
+          <nav className="nav-links" aria-label="Primary navigation">
+            {NAV.map((item) => (
+              <a key={item.href} href={item.href} className="nav-link">
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <a href="#contact" className="btn btn-primary nav-cta-desktop" style={{ height: 34, padding: '0 14px' }}>
+              Start a project
+            </a>
+            <button
+              type="button"
+              className="icon-btn mobile-menu-btn"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
+          <div className="mobile-drawer-links">
+            {NAV.map((item) => (
+              <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* HERO */}
+        <section id="top" className="hero">
+          <div className="container" style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+            <div className="hero-main">
+              <div>
+                <div className="hero-eyebrow">
+                  <span className="hero-dot" aria-hidden="true" />
+                  <span>QUARDS STUDIO · {QUARDS.location}</span>
+                </div>
+
+                <h1 className="hero-title">
+                  Building <span className="serif">scalable</span> and secure systems.
+                </h1>
+
+                <p className="hero-summary">{QUARDS.heroSummary}</p>
+
+                <div className="hero-actions">
+                  <a href="#contact" className="btn btn-primary">
+                    Start an engagement
+                    <IconArrowRight size={15} />
+                  </a>
+                  <a href="#disciplines" className="btn btn-ghost">
+                    Explore the four suits
+                  </a>
+                </div>
+
+                <div className="hero-links">
+                  <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noreferrer" className="inline-link">
+                    Vouch Live Product
+                    <IconArrowUpRight size={14} />
+                  </a>
+                  <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+                    GitHub Labs
+                    <IconArrowUpRight size={14} />
+                  </a>
+                  <a href={PORTFOLIO_URL} className="inline-link">
+                    Founder: {QUARDS.founder.name}
+                    <IconArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
+
+              {/* Interactive Diamond-Q Monolith & 4 Orbital Suits */}
+              <div className="monolith-stage">
+                <div className="monolith-ring">
+                  <img
+                    src="/brand/quards-mark-transparent.svg"
+                    alt="QUARDS 4-Fold Diamond-Q monolith logo"
+                    className="monolith-emblem"
+                  />
+
+                  {QUARDS.suits.map((suit) => (
+                    <button
+                      key={suit.id}
+                      type="button"
+                      className={`orbit-btn ${ORBIT_POSITIONS[suit.suit]} ${activeSuitId === suit.id ? 'active' : ''}`}
+                      onMouseEnter={() => setActiveSuitId(suit.id)}
+                      onClick={() => setActiveSuitId(suit.id)}
+                      aria-label={`Inspect ${suit.label}`}
+                      title={suit.label}
+                    >
+                      <SuitIcon suit={suit.suit} size={24} />
+                    </button>
+                  ))}
+                </div>
+
+                <div className="monolith-readout" aria-live="polite">
+                  <div className="readout-kicker">SUIT {activeSuit.rank} // {activeSuit.short}</div>
+                  <div className="readout-title">{activeSuit.label}</div>
+                  <div className="readout-sub">{activeSuit.tagline}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-foot">
+              <span>01 UI/UX · 02 BACKEND · 03 SECURITY · 04 AUTOMATION</span>
+              <a href="#disciplines" className="inline-link" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                Scroll to disciplines ↓
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 01 / THE FOUR SUITS */}
+        <section id="disciplines" className="section section-alt">
+          <div className="container">
+            <div className="section-intro">
+              <div className="label">01 / The Four Suits</div>
+              <div>
+                <h2 className="heading">
+                  Four disciplines. One <span className="serif">unified</span> architecture.
+                </h2>
+                <p className="lead">
+                  Every playing-card suit in the QUARDS system represents a core engineering capability required to ship software that lasts.
+                </p>
+              </div>
+            </div>
+
+            <div className="deck-spread">
+              {QUARDS.suits.map((card) => (
+                <article
+                  key={card.id}
+                  className="foil-card"
+                  onPointerMove={handleCardMove}
+                  onPointerLeave={handleCardLeave}
+                >
+                  <div className="foil-top">
+                    <div className="foil-pip">
+                      <span>{card.rank}</span>
+                      <SuitIcon suit={card.suit} size={16} />
+                    </div>
+                    <span className="foil-tag">{card.short}</span>
+                  </div>
+
+                  <div className="foil-center" aria-hidden="true">
+                    <div className="foil-halo">
+                      <SuitIcon suit={card.suit} size={40} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="foil-title">{card.label}</h3>
+                    <p className="foil-desc">{card.description}</p>
+                    <ul className="foil-list">
+                      {card.deliverables.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="foil-bottom">
+                    <span>QUARDS // {card.id.toUpperCase()}</span>
+                    <span className="foil-inverted" aria-hidden="true">
+                      <SuitIcon suit={card.suit} size={14} />
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 02 / WORK & LABS */}
+        <section id="work" className="section">
+          <div className="container">
+            <div className="section-intro">
+              <div className="label">02 / Products &amp; Labs</div>
+              <div>
+                <h2 className="heading">
+                  Built and <span className="serif">hardened</span> in production.
+                </h2>
+                <p className="lead">
+                  Our flagship email security product alongside open-source Python defense tools built and verified with automated tests.
+                </p>
+              </div>
+            </div>
+
+            <article className="flagship">
+              <div className="browser-frame">
+                <div className="browser-bar" aria-hidden="true">
+                  <div className="browser-dots"><span /><span /><span /></div>
+                  <span>email-guardian-backend.onrender.com</span>
+                </div>
+                <img src={QUARDS.flagship.previewImage} alt="Vouch live inbox interface" />
+              </div>
+
+              <div>
+                <div className="label" style={{ marginBottom: 12 }}>
+                  FLAGSHIP PRODUCT · {QUARDS.flagship.year} · {QUARDS.flagship.status}
+                </div>
+                <h3 style={{ margin: '0 0 14px', fontSize: 'clamp(1.65rem, 2.5vw, 2.2rem)', fontWeight: 500, letterSpacing: '-0.03em' }}>
+                  {QUARDS.flagship.name}
+                </h3>
+                <p style={{ margin: 0, color: 'var(--titanium)', lineHeight: 1.7 }}>
+                  {QUARDS.flagship.summary}
+                </p>
+
+                <div className="spec-list">
+                  {QUARDS.flagship.specs.map((spec) => (
+                    <div key={spec.key} className="spec-row">
+                      <span className="spec-key">{spec.key}</span>
+                      <span className="spec-val">{spec.val}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  Open live product
+                  <IconArrowUpRight size={15} />
+                </a>
+              </div>
+            </article>
+
+            <div className="oss-head">
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Open-Source Security Tools</h3>
+              <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+                All repositories
+                <IconArrowUpRight size={14} />
+              </a>
+            </div>
+
+            <div className="oss-index">
+              {QUARDS.openSource.map((item) => (
+                <a key={item.name} href={item.url} target="_blank" rel="noreferrer" className="oss-row">
+                  <span className="label oss-num">{item.num}</span>
+                  <span style={{ fontSize: 16, fontWeight: 500 }}>{item.name}</span>
+                  <span className="oss-desc" style={{ fontSize: 14, color: 'var(--titanium)' }}>{item.summary}</span>
+                  <span className="oss-meta" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ash)' }}>{item.meta}</span>
+                  <span className="inline-link" style={{ justifyContent: 'flex-end' }}>
+                    GitHub
+                    <IconArrowUpRight size={14} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 03 / PROCESS */}
+        <section id="process" className="section section-alt">
+          <div className="container">
+            <div className="section-intro">
+              <div className="label">03 / Process</div>
+              <div>
+                <h2 className="heading">
+                  How we <span className="serif">engineer</span> every release.
+                </h2>
+                <p className="lead">
+                  Security is treated as an architectural constraint from step one, never an afterthought before launch.
+                </p>
+              </div>
+            </div>
+
+            <div className="process-grid">
+              {QUARDS.process.map((item) => (
+                <div key={item.step}>
+                  <div className="process-step-num">{item.step}</div>
+                  <h3 className="process-title">{item.title}</h3>
+                  <p className="process-detail">{item.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 04 / FOUNDER */}
+        <section id="founder" className="section">
+          <div className="container">
+            <div className="section-intro" style={{ marginBottom: 40 }}>
+              <div className="label">04 / Founder</div>
+              <div>
+                <h2 className="heading">
+                  Led by <span className="serif">{QUARDS.founder.name}.</span>
+                </h2>
+              </div>
+            </div>
+
+            <div className="founder-grid">
+              <div>
+                <div className="label" style={{ marginBottom: 10 }}>
+                  {QUARDS.founder.role} · {QUARDS.founder.education}
+                </div>
+                <p style={{ margin: 0, maxWidth: '64ch', color: 'var(--titanium)', fontSize: 15.5, lineHeight: 1.75 }}>
+                  {QUARDS.founder.bio}
+                </p>
+              </div>
+
+              <a href={PORTFOLIO_URL} className="btn btn-ghost">
+                Visit personal portfolio
+                <IconArrowUpRight size={15} />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 05 / CONTACT */}
+        <section id="contact" className="section section-alt">
+          <div className="container">
+            <div className="section-intro">
+              <div className="label">05 / Engagement</div>
+              <div>
+                <h2 className="heading">
+                  Start a <span className="serif">project</span> with QUARDS.
+                </h2>
+                <p className="lead">
+                  Select the suits your project needs and send a short brief.
+                </p>
+              </div>
+            </div>
+
+            <div className="contact-layout">
+              <div>
+                <p style={{ margin: 0, color: 'var(--titanium)', lineHeight: 1.7 }}>
+                  Whether you need a full-stack web product, a hardened API backend, or an application security review, we respond directly.
+                </p>
+
+                <div className="email-row">
+                  <span>{QUARDS.email}</span>
+                  <button type="button" className="btn btn-ghost" style={{ height: 34, padding: '0 12px' }} onClick={copyEmail}>
+                    {copied ? <IconCheck size={13} /> : <IconCopy size={13} />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: 24 }}>
+                  <a href={PORTFOLIO_URL} className="inline-link">
+                    Brain Kolawole Portfolio
+                    <IconArrowUpRight size={14} />
+                  </a>
+                  <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+                    GitHub
+                    <IconArrowUpRight size={14} />
+                  </a>
+                  <a href={QUARDS.linkedin} target="_blank" rel="noreferrer" className="inline-link">
+                    LinkedIn
+                    <IconArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate>
+                {status === 'success' ? (
+                  <div className="form-feedback" role="status">
+                    <strong style={{ display: 'block', marginBottom: 6 }}>
+                      Brief received — thank you, {form.name}.
+                    </strong>
+                    <p style={{ margin: '0 0 16px', color: 'var(--titanium)' }}>
+                      Sent directly to {QUARDS.email}. We&apos;ll follow up shortly.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        setStatus('idle');
+                        setErrorMsg('');
+                        setForm({ name: '', email: '', message: '', website: '' });
+                      }}
+                    >
+                      Send another brief
+                    </button>
+                  </div>
+                ) : (
+                  <div className="form-grid">
+                    <input
+                      type="text"
+                      name="_honey"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+                      value={form.website}
+                      onChange={(e) => setForm({ ...form, website: e.target.value })}
+                    />
+
+                    <div className="field">
+                      <label>Disciplines needed</label>
+                      <div className="suit-selector">
+                        {QUARDS.suits.map((suit) => (
+                          <button
+                            key={suit.id}
+                            type="button"
+                            className={`suit-toggle ${selectedSuits.includes(suit.id) ? 'selected' : ''}`}
+                            onClick={() => toggleSuit(suit.id)}
+                          >
+                            <SuitIcon suit={suit.suit} size={14} />
+                            <span>{suit.short}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="form-row-2">
+                      <div className="field">
+                        <label htmlFor="q-name">Name</label>
+                        <input
+                          id="q-name"
+                          type="text"
+                          required
+                          disabled={status === 'sending'}
+                          placeholder="Your name"
+                          value={form.name}
+                          onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="q-email">Email</label>
+                        <input
+                          id="q-email"
+                          type="email"
+                          required
+                          disabled={status === 'sending'}
+                          placeholder="you@company.com"
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="q-msg">Project brief</label>
+                      <textarea
+                        id="q-msg"
+                        required
+                        disabled={status === 'sending'}
+                        placeholder="Tell us what you are building, timeline, or security goals..."
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      />
+                    </div>
+
+                    {errorMsg && <div className="form-feedback" role="alert">{errorMsg}</div>}
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                      <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
+                        {status === 'sending' ? 'Sending...' : 'Send project brief'}
+                        <IconSend size={14} />
+                      </button>
+                      {status === 'error' && (
+                        <a href={buildMailtoHref()} className="btn btn-ghost">
+                          <IconMail size={14} />
+                          Open in email app
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="container footer-inner">
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <QuardsMark size={22} />
+            <span>© {new Date().getFullYear()} QUARDS · Building scalable and secure systems.</span>
+          </div>
+          <div style={{ display: 'flex', gap: 22 }}>
+            <a href={PORTFOLIO_URL} className="inline-link">Brain Kolawole ↗</a>
+            <a href="#top" className="inline-link">Back to top ↑</a>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
