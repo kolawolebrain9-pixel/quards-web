@@ -14,12 +14,14 @@ import {
 import { PORTFOLIO_URL, QUARDS } from './data/quards';
 
 const NAV = [
-  { href: '#disciplines', label: 'Disciplines' },
-  { href: '#work', label: 'Work' },
-  { href: '#process', label: 'Process' },
-  { href: '#founder', label: 'Founder' },
-  { href: '#contact', label: 'Contact' },
+  { id: 'disciplines', href: '#disciplines', label: 'Disciplines' },
+  { id: 'work', href: '#work', label: 'Work' },
+  { id: 'process', href: '#process', label: 'Process' },
+  { id: 'founder', href: '#founder', label: 'Founder' },
+  { id: 'contact', href: '#contact', label: 'Contact' },
 ];
+
+const SUIT_CYCLE = ['spade', 'heart', 'club', 'diamond'];
 
 const ORBIT_POSITIONS = {
   spade: 'north',
@@ -31,6 +33,9 @@ const ORBIT_POSITIONS = {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSuitId, setActiveSuitId] = useState('spade');
+  const [orbitPaused, setOrbitPaused] = useState(false);
+  const [activeNavId, setActiveNavId] = useState('');
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedSuits, setSelectedSuits] = useState(['spade', 'club']);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
@@ -38,6 +43,39 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const activeSuit = QUARDS.suits.find((s) => s.id === activeSuitId) || QUARDS.suits[0];
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || orbitPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveSuitId((curr) => {
+        const idx = SUIT_CYCLE.indexOf(curr);
+        return SUIT_CYCLE[(idx + 1) % SUIT_CYCLE.length];
+      });
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [orbitPaused]);
+
+  useEffect(() => {
+    function onScroll() {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.min(100, (window.scrollY / maxScroll) * 100));
+
+      let current = '';
+      for (const item of NAV) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          current = item.id;
+        }
+      }
+      setActiveNavId(current);
+    }
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');
@@ -54,7 +92,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.04, rootMargin: '0px 0px -30px 0px' }
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
@@ -179,7 +217,11 @@ export default function App() {
 
           <nav className="nav-links" aria-label="Primary navigation">
             {NAV.map((item) => (
-              <a key={item.href} href={item.href} className="nav-link">
+              <a
+                key={item.href}
+                href={item.href}
+                className={`nav-link ${activeNavId === item.id ? 'active' : ''}`}
+              >
                 {item.label}
               </a>
             ))}
@@ -200,6 +242,8 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
 
         <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
           <div className="mobile-drawer-links">
@@ -279,8 +323,14 @@ export default function App() {
                       key={suit.id}
                       type="button"
                       className={`orbit-btn ${ORBIT_POSITIONS[suit.suit]} ${activeSuitId === suit.id ? 'active' : ''}`}
-                      onMouseEnter={() => setActiveSuitId(suit.id)}
-                      onClick={() => setActiveSuitId(suit.id)}
+                      onMouseEnter={() => {
+                        setOrbitPaused(true);
+                        setActiveSuitId(suit.id);
+                      }}
+                      onClick={() => {
+                        setOrbitPaused(true);
+                        setActiveSuitId(suit.id);
+                      }}
                       aria-label={`Inspect ${suit.label}`}
                       title={suit.label}
                     >

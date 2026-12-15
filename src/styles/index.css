@@ -163,13 +163,35 @@ button { cursor: pointer; }
   gap: 28px;
 }
 
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(242, 241, 237, 0.35), var(--bone));
+  pointer-events: none;
+  transition: width 80ms linear;
+}
+
 .nav-link {
+  position: relative;
   font-size: 13px;
   color: var(--titanium);
   transition: color 160ms var(--ease);
 }
 
-.nav-link:hover { color: var(--bone); }
+.nav-link:hover,
+.nav-link.active { color: var(--bone); }
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--bone);
+}
 
 .icon-btn {
   width: 36px;
@@ -736,10 +758,17 @@ button { cursor: pointer; }
   align-items: center;
   padding: 24px 12px;
   border-bottom: 1px solid var(--rule);
-  transition: background-color 180ms var(--ease);
+  transition: background-color 200ms var(--ease), padding-left 200ms var(--ease);
 }
 
-.oss-row:hover { background: rgba(242, 241, 237, 0.03); }
+.oss-row:hover {
+  background: rgba(242, 241, 237, 0.035);
+  padding-left: 16px;
+}
+
+.oss-row:hover .oss-num {
+  color: var(--bone);
+}
 
 /* ==========================================================================
    03 / Process & 04 / Founder
