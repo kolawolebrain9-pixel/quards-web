@@ -383,7 +383,6 @@ button { cursor: pointer; }
   display: grid;
   place-items: center;
   background: radial-gradient(circle at center, rgba(242, 241, 237, 0.065) 0%, rgba(242, 241, 237, 0.015) 45%, transparent 70%);
-  perspective: 900px;
 }
 
 /* Slow-rotating precision degree compass ring */
@@ -429,15 +428,14 @@ button { cursor: pointer; }
 
 .monolith-emblem {
   position: relative;
-  z-index: 2;
   width: 244px;
   height: 244px;
   object-fit: contain;
   mix-blend-mode: screen;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
   mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
-  filter: contrast(1.08) brightness(1.04) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.9));
-  transform: rotateX(var(--tx)) rotateY(var(--ty));
+  filter: contrast(1.1) brightness(1.04) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.9));
+  transform: perspective(900px) rotateX(var(--tx)) rotateY(var(--ty));
   transition: transform 220ms var(--ease);
   will-change: transform;
 }
