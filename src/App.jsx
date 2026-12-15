@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IconArrowRight,
   IconArrowUpRight,
@@ -34,6 +34,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSuitId, setActiveSuitId] = useState('spade');
   const [orbitPaused, setOrbitPaused] = useState(false);
+  const [deckDealt, setDeckDealt] = useState(false);
+  const deckRef = useRef(null);
   const [activeNavId, setActiveNavId] = useState('');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedSuits, setSelectedSuits] = useState(['spade', 'club']);
@@ -95,6 +97,28 @@ export default function App() {
       { threshold: 0.04, rootMargin: '0px 0px -30px 0px' }
     );
     els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Automatically deal the 4 QUARDS playing cards from a stacked deck when scrolled into view
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window) || !deckRef.current) {
+      setDeckDealt(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            window.setTimeout(() => setDeckDealt(true), 160);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(deckRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -313,8 +337,8 @@ export default function App() {
                   />
 
                   <img
-                    src="/brand/quards-mark-transparent.svg"
-                    alt="QUARDS 4-Fold Diamond-Q monolith logo"
+                    src="/brand/quards-monolith.png"
+                    alt="QUARDS machined titanium four-quarter Q logo"
                     className="monolith-emblem"
                   />
 
@@ -393,7 +417,21 @@ export default function App() {
               </div>
             </div>
 
-            <div className="deck-spread">
+            <div className="deck-controls">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ height: 34, padding: '0 14px', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}
+                onClick={() => setDeckDealt((prev) => !prev)}
+              >
+                {deckDealt ? 'Stack deck' : 'Deal cards'}
+              </button>
+            </div>
+
+            <div
+              ref={deckRef}
+              className={`deck-spread ${deckDealt ? 'is-dealt' : 'is-stacked'}`}
+            >
               {QUARDS.suits.map((card) => (
                 <article
                   key={card.id}

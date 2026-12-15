@@ -161,11 +161,16 @@ export function SuitIcon({ suit, size = 22 }) {
 export function QuardsMark({ size = 34 }) {
   return (
     <img
-      src="/brand/quards-mark.svg"
-      alt="QUARDS 4-Fold Diamond-Q brand mark"
+      src="/brand/quards-monolith.png"
+      alt="QUARDS brushed titanium four-quarter Q brand mark"
       width={size}
       height={size}
-      style={{ display: 'block', borderRadius: Math.round(size * 0.2) }}
+      style={{
+        display: 'block',
+        objectFit: 'cover',
+        borderRadius: Math.round(size * 0.2),
+        border: '1px solid rgba(242, 241, 237, 0.14)',
+      }}
     />
   );
 }
