@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   IconArrowRight,
   IconArrowUpRight,
@@ -38,6 +38,40 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const activeSuit = QUARDS.suits.find((s) => s.id === activeSuitId) || QUARDS.suits[0];
+
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  function handleMonolithMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    e.currentTarget.style.setProperty('--tx', `${(0.5 - py) * 14}deg`);
+    e.currentTarget.style.setProperty('--ty', `${(px - 0.5) * 14}deg`);
+  }
+
+  function handleMonolithLeave(e) {
+    e.currentTarget.style.setProperty('--tx', '0deg');
+    e.currentTarget.style.setProperty('--ty', '0deg');
+  }
 
   function handleCardMove(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -223,7 +257,17 @@ export default function App() {
 
               {/* Interactive Diamond-Q Monolith & 4 Orbital Suits */}
               <div className="monolith-stage">
-                <div className="monolith-ring">
+                <div
+                  className="monolith-ring"
+                  onPointerMove={handleMonolithMove}
+                  onPointerLeave={handleMonolithLeave}
+                >
+                  <div className="monolith-compass" aria-hidden="true" />
+                  <div
+                    className={`monolith-beam ${ORBIT_POSITIONS[activeSuit.suit]}`}
+                    aria-hidden="true"
+                  />
+
                   <img
                     src="/brand/quards-mark-transparent.svg"
                     alt="QUARDS 4-Fold Diamond-Q monolith logo"
@@ -249,6 +293,7 @@ export default function App() {
                   <div className="readout-kicker">SUIT {activeSuit.rank} // {activeSuit.short}</div>
                   <div className="readout-title">{activeSuit.label}</div>
                   <div className="readout-sub">{activeSuit.tagline}</div>
+                  <div className="readout-stack">{activeSuit.stack.slice(0, 4).join(' · ')}</div>
                 </div>
               </div>
             </div>
@@ -262,9 +307,30 @@ export default function App() {
           </div>
         </section>
 
+        <div className="ticker-band" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((dup) => (
+              <span key={dup}>
+                <span>QUARDS</span>
+                <span className="ticker-sep">/</span>
+                <span>BUILDING SCALABLE AND SECURE SYSTEMS</span>
+                <span className="ticker-sep">/</span>
+                <span>UI &amp; UX</span>
+                <span className="ticker-sep">·</span>
+                <span>BACKEND &amp; APIS</span>
+                <span className="ticker-sep">·</span>
+                <span>CYBERSECURITY</span>
+                <span className="ticker-sep">·</span>
+                <span>AUTOMATION &amp; INFRA</span>
+                <span className="ticker-sep">/</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* 01 / THE FOUR SUITS */}
         <section id="disciplines" className="section section-alt">
-          <div className="container">
+          <div className="container reveal">
             <div className="section-intro">
               <div className="label">01 / The Four Suits</div>
               <div>
@@ -323,7 +389,7 @@ export default function App() {
 
         {/* 02 / WORK & LABS */}
         <section id="work" className="section">
-          <div className="container">
+          <div className="container reveal">
             <div className="section-intro">
               <div className="label">02 / Products &amp; Labs</div>
               <div>
@@ -399,7 +465,7 @@ export default function App() {
 
         {/* 03 / PROCESS */}
         <section id="process" className="section section-alt">
-          <div className="container">
+          <div className="container reveal">
             <div className="section-intro">
               <div className="label">03 / Process</div>
               <div>
@@ -426,7 +492,7 @@ export default function App() {
 
         {/* 04 / FOUNDER */}
         <section id="founder" className="section">
-          <div className="container">
+          <div className="container reveal">
             <div className="section-intro" style={{ marginBottom: 40 }}>
               <div className="label">04 / Founder</div>
               <div>
