@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   IconArrowRight,
   IconArrowUpRight,
@@ -34,8 +34,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSuitId, setActiveSuitId] = useState('spade');
   const [orbitPaused, setOrbitPaused] = useState(false);
-  const [deckDealt, setDeckDealt] = useState(false);
-  const deckRef = useRef(null);
   const [activeNavId, setActiveNavId] = useState('');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedSuits, setSelectedSuits] = useState(['spade', 'club']);
@@ -98,34 +96,6 @@ export default function App() {
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
-
-  // Automatically deal the 4 QUARDS playing cards from a stacked deck when scrolled into view
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !('IntersectionObserver' in window) || !deckRef.current) {
-      setDeckDealt(true);
-      return undefined;
-    }
-    let timerId = null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            timerId = window.setTimeout(() => setDeckDealt(true), 320);
-          } else {
-            if (timerId) window.clearTimeout(timerId);
-            setDeckDealt(false);
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(deckRef.current);
-    return () => {
-      if (timerId) window.clearTimeout(timerId);
-      observer.disconnect();
-    };
   }, []);
 
   function handleMonolithMove(e) {
@@ -423,10 +393,7 @@ export default function App() {
               </div>
             </div>
 
-            <div
-              ref={deckRef}
-              className={`deck-spread ${deckDealt ? 'is-dealt' : 'is-stacked'}`}
-            >
+            <div className="deck-spread">
               {QUARDS.suits.map((card) => (
                 <article
                   key={card.id}

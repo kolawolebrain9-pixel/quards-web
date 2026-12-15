@@ -579,14 +579,13 @@ button { cursor: pointer; }
 }
 
 /* ==========================================================================
-   01 / Four Suits — Stack-to-Spread Playing Card Deal + 3D Foil Tilt
+   01 / Four Suits — 3D-Tilt Obsidian-Foil Playing Cards
    ========================================================================== */
 .deck-spread {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-  perspective: 1200px;
+  perspective: 1100px;
 }
 
 .foil-card {
@@ -594,7 +593,6 @@ button { cursor: pointer; }
   --my: 25%;
   --rx: 0deg;
   --ry: 0deg;
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -606,64 +604,12 @@ button { cursor: pointer; }
     radial-gradient(260px circle at var(--mx) var(--my), rgba(242, 241, 237, 0.09), transparent 65%),
     linear-gradient(168deg, #131317 0%, #09090c 60%, #101014 100%);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transform-origin: center 80%;
-  box-shadow: 0 22px 48px -26px rgba(0, 0, 0, 0.9);
-  transition:
-    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 540ms var(--ease),
-    border-color 240ms var(--ease),
-    box-shadow 360ms var(--ease);
-  will-change: transform;
+  transition: transform 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease);
 }
 
-/* Staggered card deal delays when fanning out */
-.deck-spread.is-dealt .foil-card:nth-child(1) { transition-delay: 0ms; }
-.deck-spread.is-dealt .foil-card:nth-child(2) { transition-delay: 75ms; }
-.deck-spread.is-dealt .foil-card:nth-child(3) { transition-delay: 150ms; }
-.deck-spread.is-dealt .foil-card:nth-child(4) { transition-delay: 225ms; }
-
-/* Once dealt, snappy hover tilt with zero delay */
-.deck-spread.is-dealt .foil-card:hover {
-  transition:
-    transform 180ms var(--ease),
-    border-color 220ms var(--ease),
-    box-shadow 220ms var(--ease);
-  transition-delay: 0ms;
-  border-color: rgba(242, 241, 237, 0.38);
-  box-shadow: 0 32px 64px -26px rgba(0, 0, 0, 0.98);
-}
-
-/* Stacked deck state on desktop: all 4 cards stacked & fanned tightly at center */
-@media (min-width: 1081px) {
-  .deck-spread.is-stacked .foil-card {
-    pointer-events: none;
-    box-shadow: 0 28px 65px -18px rgba(0, 0, 0, 0.98);
-    border-color: rgba(242, 241, 237, 0.22);
-  }
-
-  .deck-spread.is-stacked .foil-card:nth-child(1) {
-    z-index: 4;
-    transform: translate3d(calc(150% + 30px), 10px, 0) rotate(-7deg) scale(0.95);
-    transition-delay: 120ms;
-  }
-
-  .deck-spread.is-stacked .foil-card:nth-child(2) {
-    z-index: 3;
-    transform: translate3d(calc(50% + 10px), 4px, 0) rotate(-2.5deg) scale(0.97);
-    transition-delay: 80ms;
-  }
-
-  .deck-spread.is-stacked .foil-card:nth-child(3) {
-    z-index: 2;
-    transform: translate3d(calc(-50% - 10px), 4px, 0) rotate(2.5deg) scale(0.97);
-    transition-delay: 40ms;
-  }
-
-  .deck-spread.is-stacked .foil-card:nth-child(4) {
-    z-index: 1;
-    transform: translate3d(calc(-150% - 30px), 10px, 0) rotate(7deg) scale(0.95);
-    transition-delay: 0ms;
-  }
+.foil-card:hover {
+  border-color: rgba(242, 241, 237, 0.36);
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.96);
 }
 
 .foil-top {
