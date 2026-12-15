@@ -581,13 +581,6 @@ button { cursor: pointer; }
 /* ==========================================================================
    01 / Four Suits — Stack-to-Spread Playing Card Deal + 3D Foil Tilt
    ========================================================================== */
-.deck-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin: -28px 0 28px;
-}
-
 .deck-spread {
   position: relative;
   display: grid;

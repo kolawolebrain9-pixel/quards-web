@@ -107,19 +107,25 @@ export default function App() {
       setDeckDealt(true);
       return undefined;
     }
+    let timerId = null;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            window.setTimeout(() => setDeckDealt(true), 160);
-            observer.unobserve(entry.target);
+            timerId = window.setTimeout(() => setDeckDealt(true), 320);
+          } else {
+            if (timerId) window.clearTimeout(timerId);
+            setDeckDealt(false);
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.3 }
     );
     observer.observe(deckRef.current);
-    return () => observer.disconnect();
+    return () => {
+      if (timerId) window.clearTimeout(timerId);
+      observer.disconnect();
+    };
   }, []);
 
   function handleMonolithMove(e) {
@@ -415,17 +421,6 @@ export default function App() {
                   Every playing-card suit in the QUARDS system represents a core engineering capability required to ship software that lasts.
                 </p>
               </div>
-            </div>
-
-            <div className="deck-controls">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                style={{ height: 34, padding: '0 14px', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}
-                onClick={() => setDeckDealt((prev) => !prev)}
-              >
-                {deckDealt ? 'Stack deck' : 'Deal cards'}
-              </button>
             </div>
 
             <div
