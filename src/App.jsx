@@ -7,7 +7,9 @@ import {
   IconCopy,
   IconMail,
   IconMenu,
+  IconMoon,
   IconSend,
+  IconSun,
   QuardsMark,
   SuitIcon,
 } from './components/Icons';
@@ -30,8 +32,35 @@ const ORBIT_POSITIONS = {
   diamond: 'west',
 };
 
+function getInitialTheme() {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme) {
+    return document.documentElement.dataset.theme;
+  }
+  try {
+    const saved = localStorage.getItem('quards-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
+
 export default function App() {
+  const [theme, setTheme] = useState(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('quards-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
   const [activeSuitId, setActiveSuitId] = useState('spade');
   const [orbitPaused, setOrbitPaused] = useState(false);
   const [activeNavId, setActiveNavId] = useState('');
@@ -228,6 +257,15 @@ export default function App() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button
+              type="button"
+              className="icon-btn theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <IconSun size={16} /> : <IconMoon size={16} />}
+            </button>
             <a href="#contact" className="btn btn-primary nav-cta-desktop" style={{ height: 34, padding: '0 14px' }}>
               Start a project
             </a>
