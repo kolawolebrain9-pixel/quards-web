@@ -83,14 +83,14 @@ export const QUARDS = {
     name: 'Vouch (Email Guardian)',
     year: '2026',
     status: 'Live Product · Private Repo',
-    liveUrl: 'https://email-guardian-backend.onrender.com/',
+    liveUrl: 'https://vouch-26h8.onrender.com/',
     previewImage: '/images/vouch-preview.png',
     summary:
-      'Passive phishing defense tool built at QUARDS. Connects to Gmail strictly read-only, encrypts OAuth tokens with AES-256-GCM, checks SPF/DKIM/DMARC and spoofed links, and translates threats into calm, plain-English alerts without storing full email bodies.',
+      'Passive Gmail phishing defense built at QUARDS. Connects strictly read-only, encrypts OAuth tokens with AES-256-GCM, checks SPF/DKIM/DMARC, Safe Browsing v4, RDAP domain age, and punycode spoofs, and explains threats in calm, plain English without storing email bodies.',
     specs: [
       { key: 'Architecture', val: 'React 18 · Vite · Node.js · Express · PostgreSQL / SQLite' },
-      { key: 'Security', val: 'AES-256-GCM · HttpOnly Sessions · SPF/DKIM/DMARC · SHA-256 hashes' },
-      { key: 'Experience', val: 'Trusted Senders · Undo Toast · Per-browser Sample Inbox Demo' },
+      { key: 'Security', val: 'AES-256-GCM · HMAC HttpOnly Sessions · Strict CSP · SPF/DKIM/DMARC · Safe Browsing & RDAP' },
+      { key: 'Experience', val: 'Learned Senders · Quorum Scam Signals · Undo Toast · Per-browser Sample Demo' },
     ],
   },
 

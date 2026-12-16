@@ -456,7 +456,7 @@ export default function App() {
               <div className="browser-frame">
                 <div className="browser-bar" aria-hidden="true">
                   <div className="browser-dots"><span /><span /><span /></div>
-                  <span>email-guardian-backend.onrender.com</span>
+                  <span>vouch-26h8.onrender.com</span>
                 </div>
                 <img src={QUARDS.flagship.previewImage} alt="Vouch live inbox interface" />
               </div>
