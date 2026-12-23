@@ -1,3 +1,16 @@
+/**
+ * Root single-page application for the QUARDS studio website.
+ *
+ * Sections rendered in order:
+ * 1. Sticky navbar with theme switcher, scroll-progress bar, and mobile drawer
+ * 2. Hero with interactive 3D-tilting monolith and four auto-orbiting suit buttons
+ * 3. Seamless looping marquee ticker
+ * 4. 01 / The Four Suits — interactive foil-sheen discipline cards
+ * 5. 02 / Products & Labs — Vouch flagship showcase + open-source security tools
+ * 6. 03 / Process — four-step engineering workflow
+ * 7. 04 / Founder — founder bio and portfolio link
+ * 8. 05 / Engagement — discipline selector + spam-protected contact form
+ */
 import { useEffect, useState } from 'react';
 import {
   IconArrowRight,
@@ -15,6 +28,7 @@ import {
 } from './components/Icons';
 import { PORTFOLIO_URL, QUARDS } from './data/quards';
 
+// Top-level navigation items; `id` matches each section's DOM id for scroll-spy highlighting
 const NAV = [
   { id: 'disciplines', href: '#disciplines', label: 'Disciplines' },
   { id: 'work', href: '#work', label: 'Work' },
@@ -23,8 +37,10 @@ const NAV = [
   { id: 'contact', href: '#contact', label: 'Contact' },
 ];
 
+// Clockwise order used when the hero monolith automatically cycles through suits
 const SUIT_CYCLE = ['spade', 'heart', 'club', 'diamond'];
 
+// Maps each suit to its compass CSS class around the central monolith ring
 const ORBIT_POSITIONS = {
   spade: 'north',
   heart: 'east',
@@ -32,6 +48,10 @@ const ORBIT_POSITIONS = {
   diamond: 'west',
 };
 
+/**
+ * Resolves the initial color theme so React state stays in sync with the
+ * `data-theme` attribute already applied by `public/theme-init.js`.
+ */
 function getInitialTheme() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.theme) {
     return document.documentElement.dataset.theme;
@@ -46,9 +66,11 @@ function getInitialTheme() {
 }
 
 export default function App() {
+  // Theme and mobile navigation drawer state
   const [theme, setTheme] = useState(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Sync theme changes to the DOM attribute (drives CSS variables) and localStorage
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
@@ -61,10 +83,14 @@ export default function App() {
   function toggleTheme() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
+
+  // Hero monolith orbit & scroll-tracking state
   const [activeSuitId, setActiveSuitId] = useState('spade');
   const [orbitPaused, setOrbitPaused] = useState(false);
   const [activeNavId, setActiveNavId] = useState('');
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Contact form state (`website` is a hidden honeypot field for bots)
   const [selectedSuits, setSelectedSuits] = useState(['spade', 'club']);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
@@ -73,6 +99,7 @@ export default function App() {
 
   const activeSuit = QUARDS.suits.find((s) => s.id === activeSuitId) || QUARDS.suits[0];
 
+  // Auto-advance the highlighted suit every 4.5s unless reduced motion is set or the user interacted
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || orbitPaused) return undefined;
@@ -85,12 +112,14 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [orbitPaused]);
 
+  // Track vertical scroll percentage for the top progress bar and highlight the current nav section
   useEffect(() => {
     function onScroll() {
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
       setScrollProgress(Math.min(100, (window.scrollY / maxScroll) * 100));
 
+      // Mark the last section whose top edge has scrolled past 160px from the viewport top
       let current = '';
       for (const item of NAV) {
         const el = document.getElementById(item.id);
@@ -106,6 +135,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // One-shot scroll-reveal animation: adds `.is-visible` when each `.reveal` block enters the viewport
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -127,6 +157,10 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  /**
+   * Updates CSS custom properties (--tx, --ty) from normalized pointer position
+   * so the hero monolith tilts smoothly in 3D without triggering React re-renders.
+   */
   function handleMonolithMove(e) {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
@@ -140,6 +174,10 @@ export default function App() {
     e.currentTarget.style.setProperty('--ty', '0deg');
   }
 
+  /**
+   * Drives both the metallic foil spotlight (--mx, --my) and subtle 3D tilt
+   * (--rx, --ry) on each discipline card as the pointer moves across it.
+   */
   function handleCardMove(e) {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
@@ -155,12 +193,14 @@ export default function App() {
     e.currentTarget.style.setProperty('--ry', '0deg');
   }
 
+  // Adds or removes a discipline suit from the contact form's scope selector
   function toggleSuit(id) {
     setSelectedSuits((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   }
 
+  // Copies the studio email to clipboard, falling back to mailto: if clipboard access fails
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(QUARDS.email);
@@ -171,6 +211,7 @@ export default function App() {
     }
   }
 
+  // Builds a pre-filled mailto: link used as a fallback when direct form submission fails
   function buildMailtoHref() {
     const scope = selectedSuits.length ? `Suits: ${selectedSuits.join(', ')}\n` : '';
     const subject = encodeURIComponent(`QUARDS Project Inquiry from ${form.name.trim() || 'Client'}`);
@@ -180,10 +221,15 @@ export default function App() {
     return `mailto:${QUARDS.email}?subject=${subject}&body=${body}`;
   }
 
+  /**
+   * Validates and submits the project inquiry form via JSON POST (FormSubmit by default,
+   * or a custom endpoint via `VITE_CONTACT_ENDPOINT`). Silently accepts honeypot bot fills.
+   */
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMsg('');
 
+    // Honeypot check: if a bot filled the hidden field, pretend submission succeeded
     if (form.website) {
       setStatus('success');
       return;
@@ -395,6 +441,7 @@ export default function App() {
           </div>
         </section>
 
+        {/* Seamless scrolling ticker: duplicated twice so CSS translateX(-50%) loops cleanly */}
         <div className="ticker-band" aria-hidden="true">
           <div className="ticker-track">
             {[0, 1].map((dup) => (
@@ -676,6 +723,7 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="form-grid">
+                    {/* Hidden honeypot input to catch automated spam bots without affecting real users */}
                     <input
                       type="text"
                       name="_honey"

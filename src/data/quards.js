@@ -1,7 +1,15 @@
+/**
+ * Central content and configuration data for the QUARDS studio website.
+ * Keeping all copy, links, disciplines, and project specs here makes it easy
+ * to update site content without touching component markup.
+ */
+
+// Link to the founder's personal portfolio; overridden in production via .env
 export const PORTFOLIO_URL =
   import.meta.env.VITE_PORTFOLIO_URL || 'http://127.0.0.1:5173/';
 
 export const QUARDS = {
+  // Core studio identity and public contact links
   name: 'QUARDS',
   motto: 'Building scalable and secure systems.',
   email: 'kolawolebrain9@gmail.com',
@@ -12,6 +20,7 @@ export const QUARDS = {
   heroSummary:
     'QUARDS is an independent software engineering and security studio structured around four disciplines. We design clear interfaces, build dependable backends, harden attack surfaces, and automate delivery so products hold up in production.',
 
+  // The four core engineering disciplines, each represented by a playing-card suit
   suits: [
     {
       id: 'heart',
@@ -79,6 +88,7 @@ export const QUARDS = {
     },
   ],
 
+  // Featured live commercial product showcased in the Work section
   flagship: {
     name: 'Vouch (Email Guardian)',
     year: '2026',
@@ -94,6 +104,7 @@ export const QUARDS = {
     ],
   },
 
+  // Public open-source security repositories listed below the flagship product
   openSource: [
     {
       num: '01',
@@ -125,6 +136,7 @@ export const QUARDS = {
     },
   ],
 
+  // Four-phase delivery workflow displayed in the Process section
   process: [
     {
       step: '01',
@@ -148,6 +160,7 @@ export const QUARDS = {
     },
   ],
 
+  // Founder profile displayed in the Founder section and hero links
   founder: {
     name: 'Brain Kolawole',
     role: 'Founder & Lead Engineer',

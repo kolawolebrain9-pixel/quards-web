@@ -1,3 +1,11 @@
+/**
+ * Lightweight inline SVG icon library and custom QUARDS brand graphics.
+ * Keeps the bundle dependency-free (no external icon package needed).
+ * All SVGs set `aria-hidden="true"` because parent links/buttons provide the accessible label.
+ */
+
+/* --- Standard UI Stroke Icons --- */
+
 export function IconArrowRight({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -94,7 +102,8 @@ export function IconMoon({ size = 16 }) {
   );
 }
 
-/* Replicated Exact Chiseled Silver & Obsidian QUARDS Playing-Card Suits */
+/* --- Chiseled Silver & Obsidian QUARDS Playing-Card Suits --- */
+/* Each suit layers a diagonal metallic linearGradient, a dark inset facet, and a bright core highlight. */
 export function SuitSpade({ size = 24 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -168,6 +177,10 @@ export function SuitDiamond({ size = 24 }) {
   );
 }
 
+/**
+ * Renders the matching playing-card suit SVG for a given suit identifier
+ * ('heart' | 'spade' | 'club' | 'diamond'), defaulting to SuitDiamond.
+ */
 export function SuitIcon({ suit, size = 22 }) {
   switch (suit) {
     case 'heart':
@@ -182,6 +195,9 @@ export function SuitIcon({ suit, size = 22 }) {
   }
 }
 
+/**
+ * Renders the QUARDS brushed-titanium emblem image with proportional corner rounding.
+ */
 export function QuardsMark({ size = 34 }) {
   return (
     <img
