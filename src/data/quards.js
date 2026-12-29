@@ -6,7 +6,7 @@
 
 // Link to the founder's personal portfolio; overridden in production via .env
 export const PORTFOLIO_URL =
-  import.meta.env.VITE_PORTFOLIO_URL || 'http://127.0.0.1:5173/';
+  import.meta.env.VITE_PORTFOLIO_URL?.trim() || 'https://github.com/kolawolebrain9-pixel';
 
 export const QUARDS = {
   // Core studio identity and public contact links
@@ -18,7 +18,7 @@ export const QUARDS = {
   linkedin: 'https://www.linkedin.com/in/brain-kolawole-7093b740b/',
 
   heroSummary:
-    'QUARDS is an independent software engineering and security studio structured around four disciplines. We design clear interfaces, build dependable backends, harden attack surfaces, and automate delivery so products hold up in production.',
+    'QUARDS is an independent software engineering and security practice founded by Brain Kolawole and structured around four disciplines — designing clear interfaces, building dependable backends, hardening attack surfaces, and automating delivery so products hold up in production.',
 
   // The four core engineering disciplines, each represented by a playing-card suit
   suits: [
@@ -36,7 +36,7 @@ export const QUARDS = {
         'React 18 / Vite web applications',
         'Accessible, mobile-first layouts',
       ],
-      stack: ['React 18', 'Vite', 'Tailwind CSS', 'Design Systems', 'Accessibility'],
+      stack: ['React 18', 'Vite', 'Modern CSS', 'Design Systems', 'Accessibility'],
     },
     {
       id: 'club',

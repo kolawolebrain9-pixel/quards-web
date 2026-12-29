@@ -11,7 +11,7 @@
  * 7. 04 / Founder — founder bio and portfolio link
  * 8. 05 / Engagement — discipline selector + spam-protected contact form
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IconArrowRight,
   IconArrowUpRight,
@@ -96,10 +96,23 @@ export default function App() {
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const copyTimerRef = useRef(null);
+  const abortControllerRef = useRef(null);
 
   const activeSuit = QUARDS.suits.find((s) => s.id === activeSuitId) || QUARDS.suits[0];
 
   // Auto-advance the highlighted suit every 4.5s unless reduced motion is set or the user interacted
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || orbitPaused) return undefined;
@@ -114,7 +127,10 @@ export default function App() {
 
   // Track vertical scroll percentage for the top progress bar and highlight the current nav section
   useEffect(() => {
-    function onScroll() {
+    let rafId = null;
+
+    function updateScroll() {
+      rafId = null;
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
       setScrollProgress(Math.min(100, (window.scrollY / maxScroll) * 100));
@@ -130,9 +146,17 @@ export default function App() {
       setActiveNavId(current);
     }
 
-    onScroll();
+    function onScroll() {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScroll);
+    }
+
+    updateScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // One-shot scroll-reveal animation: adds `.is-visible` when each `.reveal` block enters the viewport
@@ -205,7 +229,13 @@ export default function App() {
     try {
       await navigator.clipboard.writeText(QUARDS.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       window.location.href = `mailto:${QUARDS.email}`;
     }
@@ -251,24 +281,47 @@ export default function App() {
 
     setStatus('sending');
 
+    const customEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim();
+    let isFormSubmit = !customEndpoint;
+    if (customEndpoint) {
+      try {
+        const { hostname } = new URL(customEndpoint, window.location.origin);
+        isFormSubmit = hostname === 'formsubmit.co' || hostname.endsWith('.formsubmit.co');
+      } catch {
+        isFormSubmit = false;
+      }
+    }
     const endpoint =
-      import.meta.env.VITE_CONTACT_ENDPOINT ||
+      customEndpoint ||
       `https://formsubmit.co/ajax/${encodeURIComponent(QUARDS.email)}`;
+
+    const payload = {
+      name,
+      email,
+      disciplines: selectedSuits.join(', ') || 'General',
+      message,
+      ...(isFormSubmit
+        ? {
+            _replyto: email,
+            _subject: `QUARDS Project Brief from ${name}`,
+            _template: 'table',
+          }
+        : {}),
+    };
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          disciplines: selectedSuits.join(', ') || 'General',
-          message,
-          _replyto: email,
-          _subject: `QUARDS Project Brief from ${name}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: JSON.stringify(payload),
+        signal: controller.signal,
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.success === 'false' || data.success === false) {
@@ -277,7 +330,16 @@ export default function App() {
       setStatus('success');
     } catch (err) {
       setStatus('error');
-      setErrorMsg(err?.message || 'Direct delivery failed. Use the email button below instead.');
+      if (err?.name === 'AbortError') {
+        setErrorMsg('Request timed out. Please try again or use the email button below.');
+      } else {
+        setErrorMsg(err?.message || 'Direct delivery failed. Use the email button below instead.');
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   }
 
@@ -368,15 +430,15 @@ export default function App() {
                 </div>
 
                 <div className="hero-links">
-                  <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noreferrer" className="inline-link">
+                  <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-link">
                     Vouch Live Product
                     <IconArrowUpRight size={14} />
                   </a>
-                  <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+                  <a href={QUARDS.github} target="_blank" rel="noopener noreferrer" className="inline-link">
                     GitHub Labs
                     <IconArrowUpRight size={14} />
                   </a>
-                  <a href={PORTFOLIO_URL} className="inline-link">
+                  <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="inline-link">
                     Founder: {QUARDS.founder.name}
                     <IconArrowUpRight size={14} />
                   </a>
@@ -388,7 +450,15 @@ export default function App() {
                 <div
                   className="monolith-ring"
                   onPointerMove={handleMonolithMove}
-                  onPointerLeave={handleMonolithLeave}
+                  onPointerLeave={(e) => {
+                    handleMonolithLeave(e);
+                    setOrbitPaused(false);
+                  }}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setOrbitPaused(false);
+                    }
+                  }}
                 >
                   <div className="monolith-compass" aria-hidden="true" />
                   <div
@@ -411,11 +481,16 @@ export default function App() {
                         setOrbitPaused(true);
                         setActiveSuitId(suit.id);
                       }}
+                      onFocus={() => {
+                        setOrbitPaused(true);
+                        setActiveSuitId(suit.id);
+                      }}
                       onClick={() => {
                         setOrbitPaused(true);
                         setActiveSuitId(suit.id);
                       }}
                       aria-label={`Inspect ${suit.label}`}
+                      aria-pressed={activeSuitId === suit.id}
                       title={suit.label}
                     >
                       <SuitIcon suit={suit.suit} size={24} />
@@ -566,7 +641,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                <a href={QUARDS.flagship.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                   Open live product
                   <IconArrowUpRight size={15} />
                 </a>
@@ -575,7 +650,7 @@ export default function App() {
 
             <div className="oss-head">
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Open-Source Security Tools</h3>
-              <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+              <a href={QUARDS.github} target="_blank" rel="noopener noreferrer" className="inline-link">
                 All repositories
                 <IconArrowUpRight size={14} />
               </a>
@@ -583,7 +658,7 @@ export default function App() {
 
             <div className="oss-index">
               {QUARDS.openSource.map((item) => (
-                <a key={item.name} href={item.url} target="_blank" rel="noreferrer" className="oss-row">
+                <a key={item.name} href={item.url} target="_blank" rel="noopener noreferrer" className="oss-row">
                   <span className="label oss-num">{item.num}</span>
                   <span style={{ fontSize: 16, fontWeight: 500 }}>{item.name}</span>
                   <span className="oss-desc" style={{ fontSize: 14, color: 'var(--titanium)' }}>{item.summary}</span>
@@ -647,7 +722,7 @@ export default function App() {
                 </p>
               </div>
 
-              <a href={PORTFOLIO_URL} className="btn btn-ghost">
+              <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 Visit personal portfolio
                 <IconArrowUpRight size={15} />
               </a>
@@ -685,15 +760,15 @@ export default function App() {
                 </div>
 
                 <div style={{ display: 'flex', gap: 24 }}>
-                  <a href={PORTFOLIO_URL} className="inline-link">
+                  <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="inline-link">
                     Brain Kolawole Portfolio
                     <IconArrowUpRight size={14} />
                   </a>
-                  <a href={QUARDS.github} target="_blank" rel="noreferrer" className="inline-link">
+                  <a href={QUARDS.github} target="_blank" rel="noopener noreferrer" className="inline-link">
                     GitHub
                     <IconArrowUpRight size={14} />
                   </a>
-                  <a href={QUARDS.linkedin} target="_blank" rel="noreferrer" className="inline-link">
+                  <a href={QUARDS.linkedin} target="_blank" rel="noopener noreferrer" className="inline-link">
                     LinkedIn
                     <IconArrowUpRight size={14} />
                   </a>
@@ -735,22 +810,26 @@ export default function App() {
                       onChange={(e) => setForm({ ...form, website: e.target.value })}
                     />
 
-                    <div className="field">
-                      <label>Disciplines needed</label>
+                    <fieldset className="field field-group">
+                      <legend>Disciplines needed</legend>
                       <div className="suit-selector">
-                        {QUARDS.suits.map((suit) => (
-                          <button
-                            key={suit.id}
-                            type="button"
-                            className={`suit-toggle ${selectedSuits.includes(suit.id) ? 'selected' : ''}`}
-                            onClick={() => toggleSuit(suit.id)}
-                          >
-                            <SuitIcon suit={suit.suit} size={14} />
-                            <span>{suit.short}</span>
-                          </button>
-                        ))}
+                        {QUARDS.suits.map((suit) => {
+                          const isSelected = selectedSuits.includes(suit.id);
+                          return (
+                            <button
+                              key={suit.id}
+                              type="button"
+                              className={`suit-toggle ${isSelected ? 'selected' : ''}`}
+                              aria-pressed={isSelected}
+                              onClick={() => toggleSuit(suit.id)}
+                            >
+                              <SuitIcon suit={suit.suit} size={14} />
+                              <span>{suit.short}</span>
+                            </button>
+                          );
+                        })}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div className="form-row-2">
                       <div className="field">
@@ -820,7 +899,7 @@ export default function App() {
             <span>© {new Date().getFullYear()} QUARDS · Building scalable and secure systems.</span>
           </div>
           <div style={{ display: 'flex', gap: 22 }}>
-            <a href={PORTFOLIO_URL} className="inline-link">Brain Kolawole ↗</a>
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="inline-link">Brain Kolawole ↗</a>
             <a href="#top" className="inline-link">Back to top ↑</a>
           </div>
         </div>

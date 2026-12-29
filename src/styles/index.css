@@ -849,11 +849,19 @@ button { cursor: pointer; }
 .form-grid { display: grid; gap: 20px; }
 .form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 
-.field label {
+.field-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.field label,
+.field legend {
   display: block;
   font-size: 12.5px;
   color: var(--titanium);
   margin-bottom: 8px;
+  padding: 0;
 }
 
 .field input,
@@ -868,7 +876,16 @@ button { cursor: pointer; }
 }
 
 .field input:focus,
-.field textarea:focus { outline: none; border-color: var(--bone); }
+.field textarea:focus {
+  border-color: var(--bone);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 1.5px solid var(--bone);
+  outline-offset: 2px;
+  border-color: var(--bone);
+}
 
 .field textarea { min-height: 128px; resize: vertical; }
 
