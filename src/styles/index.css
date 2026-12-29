@@ -740,8 +740,8 @@ button { cursor: pointer; }
   font-size: 13px;
 }
 
-.spec-key { font-family: var(--font-mono); font-size: 11px; color: var(--ash); }
-.spec-val { color: var(--silver); text-align: right; }
+.spec-key { font-family: var(--font-mono); font-size: 11px; color: var(--ash); flex-shrink: 0; white-space: nowrap; padding-top: 2px; }
+.spec-val { color: var(--silver); text-align: right; line-height: 1.45; }
 
 .oss-head {
   padding: 56px 0 20px;

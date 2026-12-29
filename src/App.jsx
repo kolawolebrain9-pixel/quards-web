@@ -607,7 +607,7 @@ export default function App() {
                   Built and <span className="serif">hardened</span> in production.
                 </h2>
                 <p className="lead">
-                  Our flagship email security product alongside open-source Python defense tools built and verified with automated tests.
+                  Our flagship email, link, and scam-message defense platform alongside open-source Python security tools verified with automated tests.
                 </p>
               </div>
             </div>
@@ -618,7 +618,12 @@ export default function App() {
                   <div className="browser-dots"><span /><span /><span /></div>
                   <span>vouch-26h8.onrender.com</span>
                 </div>
-                <img src={QUARDS.flagship.previewImage} alt="Vouch live inbox interface" />
+                <img
+                  src={QUARDS.flagship.previewImage}
+                  alt="Vouch v1.1.0 live inbox triage and zero-login quick check interface"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
 
               <div>

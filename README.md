@@ -6,7 +6,7 @@ Standalone brand website for **QUARDS**, an independent software engineering and
 - Architectural **4-Fold Diamond-Q Monolith** brand mark and 4 chiseled playing-card suit division emblems (`♠ ♥ ♣ ♦`)
 - Interactive orbital Diamond-Q hero stage with keyboard and pointer support
 - Tactile 3D-tilt obsidian-foil playing cards for all 4 disciplines (`UI/UX`, `Backend`, `Security`, `Automation`) built with React 18, Vite, and custom CSS
-- Flagship **Vouch (Email Guardian)** showcase + open-source security labs index
+- Flagship **Vouch (Email Guardian v1.1.0)** showcase (Web triage, Chrome MV3 Extension, Android Share Target PWA, SSRF-hardened Link Tracer) + open-source security labs index
 - 4-step security-first process, Founder spotlight, and suit-selectable project brief form
 - Hardened HTTP security headers in `vercel.json` (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)
 

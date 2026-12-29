@@ -92,15 +92,17 @@ export const QUARDS = {
   flagship: {
     name: 'Vouch (Email Guardian)',
     year: '2026',
-    status: 'Live Product · Private Repo',
+    status: 'v1.1.0 Live · Web, PWA & Chrome MV3',
     liveUrl: 'https://vouch-26h8.onrender.com/',
     previewImage: '/images/vouch-preview.png',
     summary:
-      'Passive Gmail phishing defense built at QUARDS. Connects strictly read-only, encrypts OAuth tokens with AES-256-GCM, checks SPF/DKIM/DMARC, Safe Browsing v4, RDAP domain age, and punycode spoofs, and explains threats in calm, plain English without storing email bodies.',
+      'Omnichannel email, link, and scam-message defense engineered at QUARDS. Pairs passive read-only Gmail triage with a native Gmail Chrome MV3 overlay, Android Share Target PWA, zero-login SMS/WhatsApp quick checks, and an SSRF-hardened 5-hop redirect tracer — explaining threats in calm, plain English without ever storing email bodies.',
     specs: [
-      { key: 'Architecture', val: 'React 18 · Vite · Node.js · Express · PostgreSQL / SQLite' },
-      { key: 'Security', val: 'AES-256-GCM · HMAC HttpOnly Sessions · Strict CSP · SPF/DKIM/DMARC · Safe Browsing & RDAP' },
-      { key: 'Experience', val: 'Learned Senders · Quorum Scam Signals · Undo Toast · Per-browser Sample Demo' },
+      { key: 'Surfaces', val: 'Web Triage · Chrome MV3 Extension (Shadow DOM + Side Panel) · Android Share Target PWA' },
+      { key: 'Threat Engine', val: 'SPF/DKIM/DMARC · Safe Browsing v4 · RDAP Age · Punycode · OTP & Scam Cues · 5-Hop Link Peek' },
+      { key: 'Security', val: 'AES-256-GCM Vault · SSRF-Hardened Tracer · HMAC HttpOnly Sessions · Dual Scoped CORS · Strict CSP' },
+      { key: 'Intelligence', val: 'Hard-Signal Trust Overrides · SHA-256 3-User Quorum · Prompt-Guarded Summaries · /admin Telemetry' },
+      { key: 'Architecture', val: 'React 18 · Vite · Node.js 22 · Express · Dual PostgreSQL / SQLite · 31/31 Automated Tests' },
     ],
   },
 
