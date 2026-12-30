@@ -94,7 +94,8 @@ export const QUARDS = {
     year: '2026',
     status: 'v1.1.0 Live · Web, PWA & Chrome MV3',
     liveUrl: 'https://vouch-26h8.onrender.com/',
-    previewImage: '/images/vouch-preview.png',
+    previewImage: '/images/vouch-preview.webp',
+    previewFallback: '/images/vouch-preview.png',
     summary:
       'Omnichannel email, link, and scam-message defense engineered at QUARDS. Pairs passive read-only Gmail triage with a native Gmail Chrome MV3 overlay, Android Share Target PWA, zero-login SMS/WhatsApp quick checks, and an SSRF-hardened 5-hop redirect tracer — explaining threats in calm, plain English without ever storing email bodies.',
     specs: [

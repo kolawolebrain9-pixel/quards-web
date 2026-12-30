@@ -540,16 +540,11 @@ button { cursor: pointer; }
   to { transform: translateX(-50%); }
 }
 
-/* Subtle Weighted Reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 640ms var(--ease), transform 640ms var(--ease);
-}
-
+/* Sections render immediately visible with zero slide-in or fade delay */
+.reveal,
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -722,7 +717,7 @@ button { cursor: pointer; }
 .browser-dots { display: flex; gap: 6px; }
 .browser-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(242, 241, 237, 0.18); }
 
-.browser-frame img { width: 100%; display: block; }
+.browser-frame img { width: 100%; height: auto; aspect-ratio: 1200 / 795; display: block; }
 
 .spec-list {
   margin: 22px 0 26px;

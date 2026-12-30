@@ -466,11 +466,19 @@ export default function App() {
                     aria-hidden="true"
                   />
 
-                  <img
-                    src="/brand/quards-monolith.png"
-                    alt="QUARDS machined titanium four-quarter Q logo"
-                    className="monolith-emblem"
-                  />
+                  <picture style={{ display: 'contents' }}>
+                    <source srcSet="/brand/quards-monolith.webp" type="image/webp" />
+                    <img
+                      src="/brand/quards-monolith.png"
+                      alt="QUARDS machined titanium four-quarter Q logo"
+                      className="monolith-emblem"
+                      width={244}
+                      height={244}
+                      loading="eager"
+                      decoding="sync"
+                      fetchPriority="high"
+                    />
+                  </picture>
 
                   {QUARDS.suits.map((suit) => (
                     <button
@@ -618,12 +626,18 @@ export default function App() {
                   <div className="browser-dots"><span /><span /><span /></div>
                   <span>vouch-26h8.onrender.com</span>
                 </div>
-                <img
-                  src={QUARDS.flagship.previewImage}
-                  alt="Vouch v1.1.0 live inbox triage and zero-login quick check interface"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <picture style={{ display: 'block', lineHeight: 0 }}>
+                  <source srcSet={QUARDS.flagship.previewImage} type="image/webp" />
+                  <img
+                    src={QUARDS.flagship.previewFallback}
+                    alt="Vouch v1.1.0 live inbox triage and zero-login quick check interface"
+                    width={1200}
+                    height={795}
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                  />
+                </picture>
               </div>
 
               <div>
